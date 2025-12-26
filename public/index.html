@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Enquiry Application</title>
+    <!-- <link rel="stylesheet" href="styles.css"> -->
+     <style>
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .submit-btn {
+            background-color: #4CAF50;
+        }
+     </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Student Enquiry Application</h1>
+        <form id="applicationForm">
+            <div class="form-group">
+                <label for="full_name">Full Name *</label>
+                <input type="text" id="full_name" name="full_name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone">
+            </div>
+
+            <div class="form-group">
+                <label>Gender *</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="gender" value="Male" required>
+                        Male
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="gender" value="Female" required>
+                        Female
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="gender" value="Other" required>
+                        Other
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Areas of Interest</label>
+                <div class="checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="interests" value="Technology">
+                        Technology
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="interests" value="Sports">
+                        Sports
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="interests" value="Arts">
+                        Arts
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="interests" value="Music">
+                        Music
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="interests" value="Science">
+                        Science
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="agreed_terms" id="agreed_terms" required>
+                    I agree to the terms and conditions *
+                </label>
+            </div>
+
+            <button type="submit" class="submit-btn">Submit Application</button>
+        </form>
+
+        <div id="message" class="message"></div>
+
+    </div>
+
+    <script>
+        document.getElementById('applicationForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = {
+                full_name: formData.get('full_name'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                gender: formData.get('gender'),
+                interests: formData.getAll('interests'),
+                agreed_terms: formData.get('agreed_terms') ? true : false
+            };
+
+            try {
+                const response = await fetch('/api/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                const messageDiv = document.getElementById('message');
+
+                if (result.success) {
+                    messageDiv.className = 'message success';
+                    messageDiv.textContent = result.message;
+                    e.target.reset();
+                } else {
+                    messageDiv.className = 'message error';
+                    messageDiv.textContent = result.message;
+                }
+
+                setTimeout(() => {
+                    messageDiv.textContent = '';
+                    messageDiv.className = 'message';
+                }, 5000);
+            } catch (error) {
+                const messageDiv = document.getElementById('message');
+                messageDiv.className = 'message error';
+                messageDiv.textContent = 'Error submitting form. Please try again.';
+            }
+        });
+    </script>
+</body>
+</html>
